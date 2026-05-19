@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Captura de sesión · IA en Farmacia Hospitalaria · Gregorio Marañón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --ink: #1a1612;
+    --ink-soft: #4a443d;
+    --paper: #ffffff;
+    --rule: #e8e2d6;
+    --accent: #8b1a1a;
+    --accent-soft: #c94545;
+    --gold: #b8860b;
+    --ok: #2d5a3d;
+    --warn: #a85a00;
+    --chip: #f1ebde;
+    --input-bg: #fdfbf7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  header {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 40px 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .eyebrow::before { content: ""; width: 32px; height: 1px; background: var(--accent); }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    font-variation-settings: "opsz" 144;
+  }
+  h1 em { font-style: italic; color: var(--accent); font-weight: 300; }
+  .lead {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    line-height: 1.45;
+    font-style: italic;
+    margin-bottom: 18px;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 14px 16px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .status-bar .clock {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 4px 10px;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+  }
+  .status-bar .save-status {
+    color: var(--ok);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .status-bar .save-status.unsaved { color: var(--warn); }
+  .status-bar .actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--ink); color: var(--bg); }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); }
+  .btn.warn { border-color: var(--accent); color: var(--accent); }
+  .btn.warn:hover { background: var(--accent); color: var(--bg); }
+  .btn.ok { border-color: var(--ok); color: var(--ok); }
+  .btn.ok:hover { background: var(--ok); color: var(--bg); }
+
+  /* NAV */
+  nav.tabs {
+    position: sticky;
+    top: 0;
+    background: rgba(250,247,242,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+    z-index: 100;
+    padding: 12px 0;
+  }
+  .tabs-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-inner::-webkit-scrollbar { display: none; }
+  .tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 8px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink-soft);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .tab:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* MAIN */
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 40px 120px;
+  }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 56px;
+    scroll-margin-top: 70px;
+  }
+  .section-header {
+    display: grid;
+    grid-template-columns: 70px 1fr auto;
+    gap: 24px;
+    align-items: baseline;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .section-number {
+    font-family: 'Fraunces', serif;
+    font-size: 46px;
+    font-weight: 200;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .section-title h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .section-title .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .section-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    text-align: right;
+  }
+  .section-counter strong { color: var(--accent); font-size: 20px; display: block; font-family: 'Fraunces', serif; font-weight: 500; }
+
+  /* INPUTS */
+  label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  input[type="text"], input[type="number"], input[type="date"], textarea, select {
+    width: 100%;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    background: var(--input-bg);
+    color: var(--ink);
+    border-radius: 2px;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--paper);
+  }
+  textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
+
+  /* GENERIC PANEL */
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 24px 28px;
+    margin-bottom: 18px;
+  }
+  .panel h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .field-row { display: grid; gap: 14px; margin-bottom: 14px; }
+  .field-row.two { grid-template-columns: 1fr 1fr; }
+  .field-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .field-row.four { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  .field-row.five { grid-template-columns: 2fr 1fr 1fr 1fr 1fr; }
+  @media (max-width: 900px) {
+    .field-row.two, .field-row.three, .field-row.four, .field-row.five { grid-template-columns: 1fr; }
+  }
+
+  /* ROW ITEM (lista dinámica) */
+  .row-item {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .row-item .delete {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 2px;
+    line-height: 1;
+  }
+  .row-item .delete:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .row-item .idx {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  /* CANVAS PROYECTO */
+  .canvas-item {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 24px 28px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .canvas-item::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -12px;
+    left: 24px;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 4px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    font-weight: 600;
+  }
+  .canvas-item .delete { position: absolute; top: 16px; right: 16px; background: none; border: 1px solid var(--rule); color: var(--ink-soft); width: 28px; height: 28px; cursor: pointer; font-weight: 700; border-radius: 2px; }
+  .canvas-item .delete:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  /* ADD BUTTON */
+  .add-btn {
+    width: 100%;
+    background: transparent;
+    border: 2px dashed var(--rule);
+    color: var(--ink-soft);
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+    margin-top: 8px;
+  }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(139,26,26,0.03); }
+
+  /* MATRIZ visual */
+  .matrix-wrapper { background: var(--paper); border: 1px solid var(--rule); padding: 28px; margin-bottom: 18px; }
+  .matrix {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.4;
+    background:
+      linear-gradient(to right, transparent 49.5%, var(--rule) 49.5%, var(--rule) 50.5%, transparent 50.5%),
+      linear-gradient(to bottom, transparent 49.5%, var(--rule) 49.5%, var(--rule) 50.5%, transparent 50.5%),
+      linear-gradient(135deg, #fdfbf7 0%, #f3ede0 100%);
+    border: 1px solid var(--rule);
+    margin: 30px 40px;
+  }
+  .matrix .axis-y, .matrix .axis-x {
+    position: absolute;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .matrix .axis-y { top: 50%; left: -36px; transform: translateY(-50%) rotate(-90deg); transform-origin: center; }
+  .matrix .axis-x { bottom: -28px; left: 50%; transform: translateX(-50%); }
+  .matrix .label-tl, .matrix .label-tr, .matrix .label-bl, .matrix .label-br {
+    position: absolute;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 600;
+    padding: 4px 8px;
+    background: rgba(250,247,242,0.85);
+  }
+  .matrix .label-tl { top: 8px; left: 8px; }
+  .matrix .label-tr { top: 8px; right: 8px; }
+  .matrix .label-bl { bottom: 8px; left: 8px; }
+  .matrix .label-br { bottom: 8px; right: 8px; }
+  .matrix .dot {
+    position: absolute;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    transform: translate(-50%, 50%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    cursor: help;
+  }
+  .matrix .dot.cost1 { background: var(--ok); }
+  .matrix .dot.cost2 { background: var(--gold); }
+  .matrix .dot.cost3 { background: var(--accent); }
+  .matrix-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    flex-wrap: wrap;
+  }
+  .matrix-legend span { display: flex; align-items: center; gap: 6px; }
+  .matrix-legend .swatch { width: 12px; height: 12px; border-radius: 50%; }
+
+  /* RANK selector */
+  .rank-selector { display: flex; gap: 4px; }
+  .rank-selector button {
+    flex: 1;
+    background: var(--input-bg);
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    padding: 8px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .rank-selector button:hover { border-color: var(--accent); }
+  .rank-selector button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  /* PILL */
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    background: var(--chip);
+    color: var(--ink);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    margin-right: 4px;
+  }
+
+  /* HELPTEXT */
+  .helptext {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+    line-height: 1.5;
+    padding: 10px 14px;
+    border-left: 3px solid var(--gold);
+    background: rgba(184,134,11,0.04);
+  }
+
+  /* EXPORT MODAL */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(26,22,18,0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+  .modal.show { display: flex; }
+  .modal-inner {
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    max-width: 900px;
+    width: 100%;
+    max-height: 80vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h3 { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; }
+  .modal-body { padding: 24px 28px; overflow-y: auto; flex: 1; }
+  .modal-body pre {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 100%;
+  }
+  .modal-footer { padding: 16px 28px; border-top: 1px solid var(--rule); display: flex; gap: 10px; justify-content: flex-end; }
+  .close-modal {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+
+  footer {
+    max-width: 1280px;
+    margin: 40px auto 24px;
+    padding: 20px 40px;
+    border-top: 1px solid var(--rule);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 768px) {
+    header, main { padding-left: 20px; padding-right: 20px; }
+    .section-header { grid-template-columns: 50px 1fr; gap: 16px; }
+    .section-counter { grid-column: 1 / -1; text-align: left; margin-top: 8px; }
+    .section-number { font-size: 34px; }
+    .section-title h2 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Captura de sesión en vivo · 19 mayo 2026</div>
+  <h1>Sesión estratégica IA<br>Farmacia <em>Hospitalaria HGUGM</em></h1>
+  <p class="lead">Captura el contenido a medida que avanza la sesión. Todo se guarda en este navegador. Al cerrar, exporta Markdown o JSON para construir el informe.</p>
+  <div class="status-bar">
+    <span class="clock" id="clock">--:--</span>
+    <span>Hora actual</span>
+    <span class="save-status" id="saveStatus">● Guardado</span>
+    <span id="lastSaved" style="color:var(--ink-soft);"></span>
+    <div class="actions">
+      <button class="btn ok" onclick="exportMarkdown()">↓ Exportar Markdown</button>
+      <button class="btn" onclick="exportJSON()">↓ Exportar JSON</button>
+      <button class="btn" onclick="importJSON()">↑ Importar JSON</button>
+      <button class="btn" onclick="window.print()">🖨 Imprimir</button>
+      <button class="btn warn" onclick="resetAll()">⟲ Reset</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <a class="tab" href="#s0">0 · Sesión</a>
+    <a class="tab" href="#s1">1 · Asistentes</a>
+    <a class="tab" href="#s2">2 · Encuadre</a>
+    <a class="tab" href="#s3">3 · Procesos</a>
+    <a class="tab" href="#s4">4 · Iniciativas</a>
+    <a class="tab" href="#s5">5 · Bloqueos</a>
+    <a class="tab" href="#s6">6 · Oportunidades</a>
+    <a class="tab" href="#s7">7 · Matriz</a>
+    <a class="tab" href="#s8">8 · Top 5</a>
+    <a class="tab" href="#s9">9 · Roadmap</a>
+    <a class="tab" href="#s10">10 · Compromisos</a>
+    <a class="tab" href="#s11">11 · Notas</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- 0. Metadatos de la sesión -->
+  <section class="section" id="s0">
+    <div class="section-header">
+      <div class="section-number">00</div>
+      <div class="section-title">
+        <div class="sub">Metadatos de la sesión</div>
+        <h2>Sesión</h2>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="field-row two">
+        <div><label>Cliente</label><input type="text" data-key="meta.cliente" value="Servicio de Farmacia Hospitalaria — HGU Gregorio Marañón"></div>
+        <div><label>Fecha</label><input type="date" data-key="meta.fecha" value="2026-05-19"></div>
+      </div>
+      <div class="field-row three">
+        <div><label>Hora inicio</label><input type="text" data-key="meta.horaInicio" placeholder="ej. 16:00"></div>
+        <div><label>Hora fin</label><input type="text" data-key="meta.horaFin" placeholder="ej. 20:00"></div>
+        <div><label>Ubicación</label><input type="text" data-key="meta.ubicacion" placeholder="Servicio Farmacia HGUGM"></div>
+      </div>
+      <div class="field-row two">
+        <div><label>Facilitador</label><input type="text" data-key="meta.facilitador" value="Néstor Guerra · NCompany"></div>
+        <div><label>Patrocinio (no mencionar en sala)</label><input type="text" data-key="meta.patrocinio" value="Sandoz (privado)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Asistentes -->
+  <section class="section" id="s1">
+    <div class="section-header">
+      <div class="section-number">01</div>
+      <div class="section-title">
+        <div class="sub">Comité de dirección</div>
+        <h2>Asistentes</h2>
+      </div>
+      <div class="section-counter"><strong id="cnt-asistentes">0</strong>personas</div>
+    </div>
+    <div class="helptext">Captura quién está y, si quieres, su frase de apertura ("qué proceso te quita más tiempo esta semana"). Sirve para el informe y para asignar owners después.</div>
+    <div id="list-asistentes"></div>
+    <button class="add-btn" onclick="addRow('asistentes')">+ Añadir asistente</button>
+  </section>
+
+  <!-- 2. Encuadre / notas iniciales -->
+  <section class="section" id="s2">
+    <div class="section-header">
+      <div class="section-number">02</div>
+      <div class="section-title">
+        <div class="sub">Apertura · primeros 20 minutos</div>
+        <h2>Encuadre y temperatura inicial</h2>
+      </div>
+    </div>
+    <div class="panel">
+      <label>Temperatura general de la sala</label>
+      <div class="rank-selector" data-key="encuadre.temperatura">
+        <button data-val="entusiasta">Entusiasta</button>
+        <button data-val="curiosa">Curiosa</button>
+        <button data-val="mixta">Mixta</button>
+        <button data-val="escéptica">Escéptica</button>
+        <button data-val="hostil">Hostil</button>
+      </div>
+      <div style="margin-top:18px"><label>Notas del encuadre (objeciones iniciales, dudas, contexto)</label>
+        <textarea data-key="encuadre.notas" rows="4" placeholder="Qué dudas surgieron, qué dijo el Jefe de Servicio al abrir, expectativas explícitas..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Procesos del servicio -->
+  <section class="section" id="s3">
+    <div class="section-header">
+      <div class="section-number">03</div>
+      <div class="section-title">
+        <div class="sub">Mapeo · 60 minutos</div>
+        <h2>Procesos del servicio</h2>
+      </div>
+      <div class="section-counter"><strong id="cnt-procesos">0</strong>procesos</div>
+    </div>
+    <div class="helptext">Por cada proceso crítico: nombre corto, área, volumen, nivel de dolor (1-5) y encaje IA (1-5). Sirven de base para identificar oportunidades.</div>
+    <div id="list-procesos"></div>
+    <button class="add-btn" onclick="addRow('procesos')">+ Añadir proceso</button>
+  </section>
+
+  <!-- 4. Iniciativas existentes -->
+  <section class="section" id="s4">
+    <div class="section-header">
+      <div class="section-number">04</div>
+      <div class="section-title">
+        <div class="sub">Lo que ya hay vivo</div>
+        <h2>Iniciativas existentes</h2>
+      </div>
+      <div class="section-counter"><strong id="cnt-iniciativas">0</strong>iniciativas</div>
+    </div>
+    <div class="helptext">GPTs custom, agentes, Power BI, NotebookLM, scripts, pilotos. Lo que se intentó y no funcionó también — con la razón.</div>
+    <div id="list-iniciativas"></div>
+    <button class="add-btn" onclick="addRow('iniciativas')">+ Añadir iniciativa</button>
+  </section>
+
+  <!-- 5. Bloqueos -->
+  <section class="section" id="s5">
+    <div class="section-header">
+      <div class="section-number">05</div>
+      <div class="section-title">
+        <div class="sub">Impedimentos estructurales</div>
+        <h2>Bloqueos</h2>
+      </div>
+      <div class="section-counter"><strong id="cnt-bloqueos">0</strong>bloqueos</div>
+    </div>
+    <div class="helptext">RGPD, IT del hospital, integración HCIS/Farmatools/Farmis, licencias, presupuesto, cultura, falta de owner... Anota cada uno y quién lo desbloquea.</div>
+    <div id="list-bloqueos"></div>
+    <button class="add-btn" onclick="addRow('bloqueos')">+ Añadir bloqueo</button>
+  </section>
+
+  <!-- 6. Oportunidades -->
+  <section class="section" id="s6">
+    <div class="section-header">
+      <div class="section-number">06</div>
+      <div class="section-title">
+        <div class="sub">Brainstorming dirigido</div>
+        <h2>Oportunidades IA</h2>
+      </div>
+      <div class="section-counter"><strong id="cnt-oportunidades">0</strong>oportunidades</div>
+    </div>
+    <div class="helptext">Cada oportunidad con impacto (1-5), viabilidad (1-5) y coste (€/€€/€€€). Se renderizan en la matriz de la sección siguiente automáticamente.</div>
+    <div id="list-oportunidades"></div>
+    <button class="add-btn" onclick="addRow('oportunidades')">+ Añadir oportunidad</button>
+  </section>
+
+  <!-- 7. Matriz visual -->
+  <section class="section" id="s7">
+    <div class="section-header">
+      <div class="section-number">07</div>
+      <div class="section-title">
+        <div class="sub">Visual en vivo · priorización</div>
+        <h2>Matriz Impacto × Viabilidad</h2>
+      </div>
+    </div>
+    <div class="matrix-wrapper">
+      <div class="matrix" id="matrix">
+        <div class="axis-y">Impacto →</div>
+        <div class="axis-x">Viabilidad →</div>
+        <div class="label-tl">Apuestas estratégicas</div>
+        <div class="label-tr">QUICK WINS ★</div>
+        <div class="label-bl">Descartar</div>
+        <div class="label-br">Rellenos rápidos</div>
+      </div>
+      <div class="matrix-legend">
+        <span><span class="swatch" style="background:var(--ok)"></span>€ — coste bajo</span>
+        <span><span class="swatch" style="background:var(--gold)"></span>€€ — coste medio</span>
+        <span><span class="swatch" style="background:var(--accent)"></span>€€€ — coste alto</span>
+        <span style="margin-left:auto; font-style: italic;">Los números corresponden al orden de la lista en sección 06.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Top 5 canvas -->
+  <section class="section" id="s8">
+    <div class="section-header">
+      <div class="section-number">08</div>
+      <div class="section-title">
+        <div class="sub">Aterrizaje · 50 minutos</div>
+        <h2>Top 5 · canvas de proyecto</h2>
+      </div>
+      <div class="section-counter"><strong id="cnt-top5">0</strong>proyectos</div>
+    </div>
+    <div class="helptext">Para cada proyecto seleccionado: problema en 1 frase, hipótesis IA, métrica numérica, owner (persona, no área), plazo a piloto, dependencias y riesgo principal.</div>
+    <div id="list-top5"></div>
+    <button class="add-btn" onclick="addRow('top5')">+ Añadir canvas de proyecto</button>
+  </section>
+
+  <!-- 9. Roadmap -->
+  <section class="section" id="s9">
+    <div class="section-header">
+      <div class="section-number">09</div>
+      <div class="section-title">
+        <div class="sub">3 horizontes</div>
+        <h2>Roadmap 12-18 meses</h2>
+      </div>
+    </div>
+    <div class="panel">
+      <label>Horizonte 1 · 0-90 días (Quick wins)</label>
+      <textarea data-key="roadmap.h1" rows="3" placeholder="1-2 proyectos: nombre + owner + métrica + fecha de piloto"></textarea>
+    </div>
+    <div class="panel">
+      <label>Horizonte 2 · 3-9 meses (Pilotos)</label>
+      <textarea data-key="roadmap.h2" rows="3" placeholder="2 proyectos con integración ligera"></textarea>
+    </div>
+    <div class="panel">
+      <label>Horizonte 3 · 9-18 meses (Estructural)</label>
+      <textarea data-key="roadmap.h3" rows="3" placeholder="1 proyecto estructural con compromiso IT"></textarea>
+    </div>
+  </section>
+
+  <!-- 10. Compromisos -->
+  <section class="section" id="s10">
+    <div class="section-header">
+      <div class="section-number">10</div>
+      <div class="section-title">
+        <div class="sub">Cierre · próximos pasos</div>
+        <h2>Compromisos y agenda</h2>
+      </div>
+      <div class="section-counter"><strong id="cnt-compromisos">0</strong>compromisos</div>
+    </div>
+    <div class="helptext">Quién hace qué en las próximas 2 semanas. Si no se anota aquí con responsable y fecha, no pasa.</div>
+    <div id="list-compromisos"></div>
+    <button class="add-btn" onclick="addRow('compromisos')">+ Añadir compromiso</button>
+    <div class="panel" style="margin-top:24px">
+      <label>Próxima sesión / review (fecha + tipo)</label>
+      <input type="text" data-key="cierre.proximaSesion" placeholder="ej. Review #1 — 2 jun 2026, 11:00, online">
+      <div style="margin-top:14px"><label>Qué necesita el comité de NCompany</label>
+        <textarea data-key="cierre.necesidades" rows="3" placeholder="Documento, contactos, sesión técnica con IT, etc."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Notas libres -->
+  <section class="section" id="s11">
+    <div class="section-header">
+      <div class="section-number">11</div>
+      <div class="section-title">
+        <div class="sub">Cajón de sastre</div>
+        <h2>Notas libres</h2>
+      </div>
+    </div>
+    <div class="panel">
+      <textarea data-key="notas.libres" rows="8" placeholder="Cualquier cosa que no encaje en otra sección: anécdotas, citas textuales, ideas de seguimiento, contactos mencionados, etc."></textarea>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL DE EXPORT -->
+<div class="modal" id="exportModal">
+  <div class="modal-inner">
+    <div class="modal-header">
+      <h3 id="exportTitle">Exportar</h3>
+      <button class="close-modal" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <pre id="exportContent"></pre>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="copyExport()">📋 Copiar al portapapeles</button>
+      <button class="btn primary" onclick="downloadExport()">↓ Descargar archivo</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Captura interna · NCompany · Servicio de Farmacia Hospitalaria · HGU Gregorio Marañón · 19 mayo 2026
+</footer>
+
+<script>
+/* ============================================
+ * ESTADO GLOBAL + AUTOSAVE EN LOCALSTORAGE
+ * ============================================ */
+const STORAGE_KEY = 'ncompany_sesion_hgugm_2026_05_19';
+
+const SCHEMAS = {
+  asistentes: [
+    {key:'nombre', label:'Nombre', type:'text', flex:2, placeholder:'ej. Dra. Ana Herranz'},
+    {key:'rol', label:'Rol / Área', type:'text', flex:2, placeholder:'Jefa de Servicio'},
+    {key:'frase', label:'Frase de apertura', type:'text', flex:3, placeholder:'qué proceso le quita más tiempo'}
+  ],
+  procesos: [
+    {key:'nombre', label:'Proceso', type:'text', flex:2, placeholder:'ej. Validación quimio'},
+    {key:'area', label:'Área', type:'select', flex:1, options:['','Validación','Conciliación','Atención farm.','Onco-hema','Ensayos','Formulación','Compras','Urgencias/UCI','Farmacovigilancia','Otra']},
+    {key:'volumen', label:'Volumen', type:'select', flex:1, options:['','Alto','Medio','Bajo']},
+    {key:'dolor', label:'Dolor (1-5)', type:'rank', flex:1, max:5},
+    {key:'iaFit', label:'Encaje IA (1-5)', type:'rank', flex:1, max:5},
+    {key:'owner', label:'Owner natural', type:'text', flex:2, placeholder:'persona o rol'},
+    {key:'notas', label:'Notas', type:'textarea', flex:3, full:true}
+  ],
+  iniciativas: [
+    {key:'nombre', label:'Iniciativa', type:'text', flex:2, placeholder:'ej. GPT custom protocolos'},
+    {key:'estado', label:'Estado', type:'select', flex:1, options:['','En uso','Piloto','Probado/abandonado','Idea sin probar']},
+    {key:'owner', label:'Quién la usa', type:'text', flex:2},
+    {key:'resultado', label:'Resultado / Lección', type:'textarea', flex:3, full:true}
+  ],
+  bloqueos: [
+    {key:'nombre', label:'Bloqueo', type:'text', flex:2, placeholder:'ej. Integración Farmatools'},
+    {key:'tipo', label:'Tipo', type:'select', flex:1, options:['','RGPD/Legal','IT/Integración','Licencias','Presupuesto','Cultura/Adopción','Falta de owner','Otro']},
+    {key:'severidad', label:'Severidad (1-5)', type:'rank', flex:1, max:5},
+    {key:'desbloqueo', label:'Quién desbloquea / cómo', type:'textarea', flex:3, full:true}
+  ],
+  oportunidades: [
+    {key:'nombre', label:'Oportunidad IA', type:'text', flex:2, placeholder:'ej. Asistente validación con LLM'},
+    {key:'area', label:'Área', type:'select', flex:1, options:['','Validación','Conciliación','Atención farm.','Onco-hema','Ensayos','Formulación','Compras','Urgencias/UCI','Farmacovigilancia','Otra']},
+    {key:'impacto', label:'Impacto (1-5)', type:'rank', flex:1, max:5},
+    {key:'viabilidad', label:'Viabilidad (1-5)', type:'rank', flex:1, max:5},
+    {key:'coste', label:'Coste', type:'select', flex:1, options:['','€','€€','€€€']},
+    {key:'descripcion', label:'Descripción breve', type:'textarea', flex:3, full:true}
+  ],
+  top5: [
+    {key:'nombre', label:'Nombre del proyecto', type:'text', flex:3, placeholder:'Título corto'},
+    {key:'horizonte', label:'Horizonte', type:'select', flex:1, options:['','H1 · 0-90 d','H2 · 3-9 m','H3 · 9-18 m']},
+    {key:'problema', label:'Problema (1 frase)', type:'textarea', flex:3, full:true},
+    {key:'hipotesis', label:'Hipótesis IA (qué hace)', type:'textarea', flex:3, full:true},
+    {key:'metrica', label:'Métrica de éxito (numérica)', type:'text', flex:3, full:true, placeholder:'ej. -30% tiempo de validación de quimio en 90 días'},
+    {key:'owner', label:'Owner (persona)', type:'text', flex:2},
+    {key:'plazo', label:'Plazo a piloto', type:'text', flex:1, placeholder:'ej. 8 semanas'},
+    {key:'dependencias', label:'Dependencias', type:'textarea', flex:3, full:true, placeholder:'IT, datos, legal...'},
+    {key:'riesgo', label:'Riesgo principal + mitigación', type:'textarea', flex:3, full:true}
+  ],
+  compromisos: [
+    {key:'accion', label:'Acción', type:'text', flex:3, placeholder:'qué hay que hacer'},
+    {key:'responsable', label:'Responsable', type:'text', flex:2},
+    {key:'fecha', label:'Fecha límite', type:'date', flex:1}
+  ]
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return {
+    meta: {}, encuadre: {}, roadmap: {}, cierre: {}, notas: {},
+    asistentes: [], procesos: [], iniciativas: [], bloqueos: [],
+    oportunidades: [], top5: [], compromisos: []
+  };
+}
+
+let saveTimer = null;
+function markUnsaved() {
+  document.getElementById('saveStatus').textContent = '○ Guardando...';
+  document.getElementById('saveStatus').classList.add('unsaved');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 400);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const now = new Date();
+    document.getElementById('saveStatus').textContent = '● Guardado';
+    document.getElementById('saveStatus').classList.remove('unsaved');
+    document.getElementById('lastSaved').textContent = '· ' + now.toLocaleTimeString('es-ES');
+  } catch(e) {
+    document.getElementById('saveStatus').textContent = '⚠ ERROR';
+  }
+}
+
+/* ============================================
+ * SIMPLE-INPUT BINDING (data-key)
+ * ============================================ */
+function getByPath(obj, path) {
+  return path.split('.').reduce((o,k) => (o && o[k] !== undefined) ? o[k] : undefined, obj);
+}
+function setByPath(obj, path, val) {
+  const ks = path.split('.');
+  let o = obj;
+  for (let i=0; i<ks.length-1; i++) {
+    if (!o[ks[i]] || typeof o[ks[i]] !== 'object') o[ks[i]] = {};
+    o = o[ks[i]];
+  }
+  o[ks[ks.length-1]] = val;
+}
+
+function bindSimpleInputs() {
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const key = el.dataset.key;
+    if (el.classList.contains('rank-selector')) {
+      const current = getByPath(state, key);
+      el.querySelectorAll('button').forEach(b => {
+        if (b.dataset.val === current) b.classList.add('active');
+        b.addEventListener('click', () => {
+          el.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          setByPath(state, key, b.dataset.val);
+          markUnsaved();
+        });
+      });
+    } else {
+      const v = getByPath(state, key);
+      if (v !== undefined) el.value = v;
+      el.addEventListener('input', () => {
+        setByPath(state, key, el.value);
+        markUnsaved();
+      });
+    }
+  });
+}
+
+/* ============================================
+ * LISTAS DINÁMICAS
+ * ============================================ */
+function renderField(field, value, onChange) {
+  if (field.type === 'text' || field.type === 'date' || field.type === 'number') {
+    const i = document.createElement('input');
+    i.type = field.type;
+    i.value = value || '';
+    if (field.placeholder) i.placeholder = field.placeholder;
+    i.addEventListener('input', () => onChange(i.value));
+    return i;
+  }
+  if (field.type === 'textarea') {
+    const t = document.createElement('textarea');
+    t.value = value || '';
+    t.rows = 2;
+    if (field.placeholder) t.placeholder = field.placeholder;
+    t.addEventListener('input', () => onChange(t.value));
+    return t;
+  }
+  if (field.type === 'select') {
+    const s = document.createElement('select');
+    field.options.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o || '—';
+      if (value === o) opt.selected = true;
+      s.appendChild(opt);
+    });
+    s.addEventListener('change', () => onChange(s.value));
+    return s;
+  }
+  if (field.type === 'rank') {
+    const wrap = document.createElement('div');
+    wrap.className = 'rank-selector';
+    for (let n=1; n<=field.max; n++) {
+      const b = document.createElement('button');
+      b.textContent = n;
+      if (String(value) === String(n)) b.classList.add('active');
+      b.addEventListener('click', () => {
+        wrap.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        onChange(n);
+      });
+      wrap.appendChild(b);
+    }
+    return wrap;
+  }
+}
+
+function renderRow(listKey, idx, item) {
+  const schema = SCHEMAS[listKey];
+  const div = document.createElement('div');
+  div.className = listKey === 'top5' ? 'canvas-item' : 'row-item';
+  if (listKey === 'top5') div.dataset.label = 'PROYECTO ' + (idx+1);
+
+  const idxEl = document.createElement('div');
+  idxEl.className = 'idx';
+  idxEl.textContent = String(idx+1).padStart(2,'0');
+  if (listKey !== 'top5') div.appendChild(idxEl);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'delete';
+  delBtn.textContent = '×';
+  delBtn.title = 'Eliminar';
+  delBtn.addEventListener('click', () => {
+    state[listKey].splice(idx, 1);
+    renderList(listKey);
+    if (listKey === 'oportunidades') renderMatrix();
+    markUnsaved();
+    updateCounters();
+  });
+  div.appendChild(delBtn);
+
+  // Agrupar campos: fila principal con flex, full=true van en filas propias
+  const inlineFields = schema.filter(f => !f.full);
+  const fullFields = schema.filter(f => f.full);
+
+  if (inlineFields.length) {
+    const row = document.createElement('div');
+    row.style.display = 'grid';
+    const cols = inlineFields.map(f => (f.flex || 1) + 'fr').join(' ');
+    row.style.gridTemplateColumns = cols;
+    row.style.gap = '12px';
+    inlineFields.forEach(f => {
+      const wrap = document.createElement('div');
+      const lbl = document.createElement('label');
+      lbl.textContent = f.label;
+      wrap.appendChild(lbl);
+      const input = renderField(f, item[f.key], (v) => {
+        item[f.key] = v;
+        if (listKey === 'oportunidades') renderMatrix();
+        markUnsaved();
+      });
+      wrap.appendChild(input);
+      row.appendChild(wrap);
+    });
+    div.appendChild(row);
+  }
+
+  fullFields.forEach(f => {
+    const wrap = document.createElement('div');
+    wrap.style.marginTop = '12px';
+    const lbl = document.createElement('label');
+    lbl.textContent = f.label;
+    wrap.appendChild(lbl);
+    const input = renderField(f, item[f.key], (v) => {
+      item[f.key] = v;
+      markUnsaved();
+    });
+    wrap.appendChild(input);
+    div.appendChild(wrap);
+  });
+
+  return div;
+}
+
+function renderList(listKey) {
+  const container = document.getElementById('list-' + listKey);
+  container.innerHTML = '';
+  state[listKey].forEach((item, idx) => {
+    container.appendChild(renderRow(listKey, idx, item));
+  });
+  updateCounters();
+}
+
+function addRow(listKey) {
+  state[listKey].push({});
+  renderList(listKey);
+  if (listKey === 'oportunidades') renderMatrix();
+  markUnsaved();
+}
+
+function updateCounters() {
+  ['asistentes','procesos','iniciativas','bloqueos','oportunidades','top5','compromisos'].forEach(k => {
+    const el = document.getElementById('cnt-' + k);
+    if (el) el.textContent = (state[k] || []).length;
+  });
+}
+
+/* ============================================
+ * MATRIZ IMPACTO × VIABILIDAD
+ * ============================================ */
+function renderMatrix() {
+  const m = document.getElementById('matrix');
+  m.querySelectorAll('.dot').forEach(d => d.remove());
+  (state.oportunidades || []).forEach((o, idx) => {
+    const i = parseInt(o.impacto);
+    const v = parseInt(o.viabilidad);
+    if (!i || !v) return;
+    const x = ((v - 0.5) / 5) * 100;
+    const y = ((i - 0.5) / 5) * 100;
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    if (o.coste === '€') dot.classList.add('cost1');
+    if (o.coste === '€€') dot.classList.add('cost2');
+    if (o.coste === '€€€') dot.classList.add('cost3');
+    dot.style.left = x + '%';
+    dot.style.bottom = y + '%';
+    dot.textContent = (idx+1);
+    dot.title = (o.nombre || 'sin nombre') + ' · Imp ' + i + ' · Via ' + v + (o.coste ? ' · ' + o.coste : '');
+    m.appendChild(dot);
+  });
+}
+
+/* ============================================
+ * EXPORT
+ * ============================================ */
+function exportJSON() {
+  showModal('Exportar JSON', JSON.stringify(state, null, 2), 'sesion_HGUGM_2026_05_19.json', 'application/json');
+}
+
+function exportMarkdown() {
+  const md = buildMarkdown();
+  showModal('Exportar Markdown (borrador del informe)', md, 'informe_HGUGM_2026_05_19.md', 'text/markdown');
+}
+
+function buildMarkdown() {
+  const m = state.meta || {};
+  let out = `# Informe · Sesión estratégica IA en Farmacia Hospitalaria\n\n`;
+  out += `**Cliente:** ${m.cliente || '—'}\n`;
+  out += `**Fecha:** ${m.fecha || '—'} · ${m.horaInicio || ''}-${m.horaFin || ''}\n`;
+  out += `**Ubicación:** ${m.ubicacion || '—'}\n`;
+  out += `**Facilitador:** ${m.facilitador || '—'}\n\n---\n\n`;
+
+  out += `## 1. Asistentes\n\n`;
+  (state.asistentes || []).forEach(a => {
+    out += `- **${a.nombre || '—'}** · ${a.rol || ''}` + (a.frase ? ` — _"${a.frase}"_` : '') + `\n`;
+  });
+
+  out += `\n## 2. Encuadre\n\n`;
+  out += `**Temperatura de la sala:** ${state.encuadre?.temperatura || '—'}\n\n`;
+  out += `${state.encuadre?.notas || ''}\n`;
+
+  out += `\n## 3. Mapa de procesos\n\n`;
+  out += `| # | Proceso | Área | Volumen | Dolor | Encaje IA | Owner |\n|---|---|---|---|---|---|---|\n`;
+  (state.procesos || []).forEach((p, i) => {
+    out += `| ${i+1} | ${p.nombre || ''} | ${p.area || ''} | ${p.volumen || ''} | ${p.dolor || ''} | ${p.iaFit || ''} | ${p.owner || ''} |\n`;
+  });
+
+  out += `\n## 4. Iniciativas existentes\n\n`;
+  (state.iniciativas || []).forEach((it, i) => {
+    out += `**${i+1}. ${it.nombre || '—'}** (${it.estado || '—'}) · ${it.owner || ''}\n  ${it.resultado || ''}\n\n`;
+  });
+
+  out += `\n## 5. Bloqueos estructurales\n\n`;
+  (state.bloqueos || []).forEach((b, i) => {
+    out += `**${i+1}. ${b.nombre || '—'}** · ${b.tipo || ''} · severidad ${b.severidad || '—'}/5\n  Desbloqueo: ${b.desbloqueo || ''}\n\n`;
+  });
+
+  out += `\n## 6. Oportunidades identificadas\n\n`;
+  out += `| # | Oportunidad | Área | Impacto | Viabilidad | Coste |\n|---|---|---|---|---|---|\n`;
+  (state.oportunidades || []).forEach((o, i) => {
+    out += `| ${i+1} | ${o.nombre || ''} | ${o.area || ''} | ${o.impacto || ''} | ${o.viabilidad || ''} | ${o.coste || ''} |\n`;
+  });
+
+  out += `\n## 7. Top 5 · canvas de proyecto\n\n`;
+  (state.top5 || []).forEach((p, i) => {
+    out += `### Proyecto ${i+1}: ${p.nombre || '—'}\n\n`;
+    out += `- **Horizonte:** ${p.horizonte || ''}\n`;
+    out += `- **Problema:** ${p.problema || ''}\n`;
+    out += `- **Hipótesis IA:** ${p.hipotesis || ''}\n`;
+    out += `- **Métrica de éxito:** ${p.metrica || ''}\n`;
+    out += `- **Owner:** ${p.owner || ''}\n`;
+    out += `- **Plazo a piloto:** ${p.plazo || ''}\n`;
+    out += `- **Dependencias:** ${p.dependencias || ''}\n`;
+    out += `- **Riesgo principal:** ${p.riesgo || ''}\n\n`;
+  });
+
+  out += `\n## 8. Roadmap 12-18 meses\n\n`;
+  out += `**Horizonte 1 · 0-90 días (Quick wins):**\n${state.roadmap?.h1 || ''}\n\n`;
+  out += `**Horizonte 2 · 3-9 meses (Pilotos):**\n${state.roadmap?.h2 || ''}\n\n`;
+  out += `**Horizonte 3 · 9-18 meses (Estructural):**\n${state.roadmap?.h3 || ''}\n\n`;
+
+  out += `\n## 9. Compromisos · próximas 2 semanas\n\n`;
+  out += `| # | Acción | Responsable | Fecha |\n|---|---|---|---|\n`;
+  (state.compromisos || []).forEach((c, i) => {
+    out += `| ${i+1} | ${c.accion || ''} | ${c.responsable || ''} | ${c.fecha || ''} |\n`;
+  });
+  out += `\n**Próxima sesión:** ${state.cierre?.proximaSesion || '—'}\n\n`;
+  out += `**Necesidades del comité:** ${state.cierre?.necesidades || '—'}\n\n`;
+
+  out += `\n## 10. Notas adicionales\n\n${state.notas?.libres || ''}\n\n`;
+  out += `\n---\n_Generado desde captura en vivo · NCompany · ${new Date().toLocaleString('es-ES')}_\n`;
+  return out;
+}
+
+let exportPayload = {filename:'', mime:''};
+function showModal(title, content, filename, mime) {
+  document.getElementById('exportTitle').textContent = title;
+  document.getElementById('exportContent').textContent = content;
+  exportPayload = {filename, mime, content};
+  document.getElementById('exportModal').classList.add('show');
+}
+function closeModal() { document.getElementById('exportModal').classList.remove('show'); }
+function copyExport() {
+  navigator.clipboard.writeText(exportPayload.content).then(() => {
+    alert('Copiado al portapapeles');
+  });
+}
+function downloadExport() {
+  const blob = new Blob([exportPayload.content], {type: exportPayload.mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = exportPayload.filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importJSON() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        state = JSON.parse(r.result);
+        saveState();
+        location.reload();
+      } catch(err) { alert('Archivo no válido.'); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+
+function resetAll() {
+  if (!confirm('¿Borrar TODO lo capturado en esta sesión? Esta acción no se deshace.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+/* ============================================
+ * RELOJ
+ * ============================================ */
+function updateClock() {
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'});
+}
+setInterval(updateClock, 30000);
+updateClock();
+
+/* ============================================
+ * INIT
+ * ============================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  bindSimpleInputs();
+  ['asistentes','procesos','iniciativas','bloqueos','oportunidades','top5','compromisos'].forEach(renderList);
+  renderMatrix();
+  updateCounters();
+  // Si la lista de top5 está vacía, pre-creamos 5 huecos vacíos
+  if ((state.top5 || []).length === 0) {
+    for (let i=0; i<5; i++) state.top5.push({});
+    renderList('top5');
+    saveState();
+  }
+});
+</script>
+
+</body>
+</html>
